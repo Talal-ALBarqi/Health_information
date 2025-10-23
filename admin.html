@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Health Info</title>
+  <link rel="stylesheet" href="style.css" />
+  
+</head>
+<body>
+  <header>
+    <h1>🔐 صفحة المسؤول</h1>
+    <a class="admin-link" href="index.html">الصفحة الرئيسية</a>
+  </header>
+
+  <main>
+    <section id="login-section">
+      <h2>ادخل  رمز الدخول </h2>
+      <input type="password" id="admin-password" placeholder=" رمز الدخول" />
+      <button id="login-btn">دخول</button>
+    </section>
+
+    <section id="add-info-section" style="display:none;">
+      <h2>اضافة نصائح ومقالات صحية</h2>
+      <input type="text" id="info-title" placeholder="العنوان" />
+      <textarea id="info-content" placeholder="المحتوى"></textarea>
+      <button id="add-info-btn">اضافة محتوى</button>
+
+      <h3>المعلومات الصحية الموجودة</h3>
+      <div id="health-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Health Information</p>
+  </footer>
+
+  <script>
+    const correctPassword = "Rashid123"; // change this password
+    const loginBtn = document.getElementById("login-btn");
+    const addSection = document.getElementById("add-info-section");
+    const loginSection = document.getElementById("login-section");
+    const healthList = document.getElementById("health-list");
+
+    // --- Login ---
+    loginBtn.onclick = () => {
+      const entered = document.getElementById("admin-password").value;
+      if (entered === correctPassword) {
+        loginSection.style.display = "none";
+        addSection.style.display = "block";
+        renderHealthInfo();
+      } else {
+        alert("Incorrect password!");
+      }
+    };
+
+    // --- Add new info ---
+      document.getElementById("add-info-btn").onclick = () => {
+      const title = document.getElementById("info-title").value;
+      const content = document.getElementById("info-content").value;
+
+      if (title && content) {
+        let healthData = JSON.parse(localStorage.getItem("healthInfo") || "[]");
+        healthData.push({ title, content });
+        localStorage.setItem("healthInfo", JSON.stringify(healthData));
+        alert("Health info added successfully!");
+        document.getElementById("info-title").value = "";
+        document.getElementById("info-content").value = "";
+        renderHealthInfo();
+      } else {
+        alert("Please fill in all fields!");
+      }
+    };
+
+    // --- Render existing health info ---
+    function renderHealthInfo() {
+      let healthData = JSON.parse(localStorage.getItem("healthInfo") || "[]");
+      healthList.innerHTML = "";
+
+      if (healthData.length === 0) {
+        healthList.innerHTML = "<p>No health information yet.</p>";
+        return;
+      }
+
+      healthData.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "info-item";
+        div.innerHTML = `
+          <span><strong>${item.title}:</strong> ${item.content}</span>
+          <button onclick="removeInfo(${index})">حذف </button>
+        `;
+        healthList.appendChild(div);
+      });
+    }
+
+    // --- Remove health info ---
+    function removeInfo(index) {
+      let healthData = JSON.parse(localStorage.getItem("healthInfo") || "[]");
+      healthData.splice(index, 1);
+      localStorage.setItem("healthInfo", JSON.stringify(healthData));
+      renderHealthInfo();
+    }
+
+    window.removeInfo = removeInfo; // make it global for inline onclick
+  </script>
+</body>
+</html>
